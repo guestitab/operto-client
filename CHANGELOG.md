@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-04
 
+- `Tasks::Update` accepts `completed` (`true`/`false` → `Completed` `1`/`0`) and `completed_at` (`CompleteConfirmedDate`).
 - `Tasks::Index`, `Tasks::Show`, `Tasks::Create` and `Tasks::Update` return `min_minutes` and `max_minutes`, Operto's time to complete in whole minutes, or `nil` when Operto has none.
 
 ## 0.4.2 - 2026-10-20
