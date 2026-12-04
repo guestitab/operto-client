@@ -1,0 +1,23 @@
+---
+http_interactions:
+- request:
+    method: put
+    uri: https://apiv1.teams.operto.com/tasks/59418402
+    body:
+      encoding: UTF-8
+      string: '{"Completed":1,"CompleteConfirmedDate":"2026-12-04T10:00:00"}'
+    headers:
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: UTF-8
+      string: '{"TaskID":59418402,"TaskName":"Cancelled – Sleeping arrangements (HMY3WWPSKX)","TaskDescription":"Cancelled: the request moved to another task.","CreateDate":"20261102","TaskStartDate":"20261204","TaskStartTime":10,"TaskCompleteByDate":"20261204","TaskCompleteByTime":16,"Completed":1,"CompleteConfirmedDatetime":"2026-12-04T10:00:00","TaskDate":"20261204","TaskTime":10,"TaskTimeMinutes":null,"PropertyID":110893}'
+  recorded_at: Fri, 04 Dec 2026 10:08:00 GMT
+recorded_with: VCR 6.3.1

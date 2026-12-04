@@ -9,9 +9,22 @@ module Operto
       def request_attributes(attrs)
         request = { PropertyID: attrs[:house_id], TaskRuleID: attrs[:rule_id], TaskName: attrs[:name] }.compact_blank
         request[:TaskDescription] = attrs[:description].presence || '-' if attrs.key?(:description)
-        request.merge!(start_attributes(attrs[:start_date])) if attrs[:start_date]
-        request.merge!(complete_by_attributes(attrs[:end_date])) if attrs[:end_date]
-        request
+
+        request.merge(schedule_attributes(attrs), completion_attributes(attrs))
+      end
+
+      def schedule_attributes(attrs)
+        schedule = {}
+        schedule.merge!(start_attributes(attrs[:start_date])) if attrs[:start_date]
+        schedule.merge!(complete_by_attributes(attrs[:end_date])) if attrs[:end_date]
+        schedule
+      end
+
+      def completion_attributes(attrs)
+        completion = {}
+        completion[:Completed] = attrs[:completed] ? 1 : 0 unless attrs[:completed].nil?
+        completion[:CompleteConfirmedDate] = parse_datetime(attrs[:completed_at]).strftime('%Y-%m-%dT%H:%M:%S') if attrs[:completed_at]
+        completion
       end
 
       def start_attributes(value)

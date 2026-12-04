@@ -30,6 +30,26 @@ RSpec.describe Operto::Tasks::Update do
     end
   end
 
+  context 'with completed only',
+          vcr: { cassette_name: 'tasks/update_completed', match_requests_on: %i[method uri body] } do
+    let(:task_id) { 59_418_402 }
+    let(:attributes) { { completed: true } }
+
+    it 'sends Completed without a confirmation timestamp' do
+      expect(result.value!).to eq(task_id:)
+    end
+  end
+
+  context 'with completed and completed_at',
+          vcr: { cassette_name: 'tasks/update_completed_with_date', match_requests_on: %i[method uri body] } do
+    let(:task_id) { 59_418_402 }
+    let(:attributes) { { completed: true, completed_at: Time.zone.parse('2026-12-04 10:00:00') } }
+
+    it 'sends Completed and CompleteConfirmedDate' do
+      expect(result.value!).to eq(task_id:)
+    end
+  end
+
   context 'without a task id' do
     let(:task_id) { nil }
 
