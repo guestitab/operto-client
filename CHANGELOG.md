@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 - 2026-12-11
+
+- Add `Operto::ApiError` (carrying `status`, `reason_code`, `reason_text`, `REASONS`, and predicates `#rate_limited?`, `#duplicate_task?`, `#invalid_task_rule?`, `#invalid_task_id?`, `#issue_gone?`, `#permanent_rejection?`) and `Operto::RateLimitError` (with `retry_after` parsed from `Retry-After`) while keeping `"#{reason_code}: #{reason_text}"` as `#message`.
+- Wrap Faraday transport failures (`Faraday::TimeoutError`, `Faraday::ConnectionFailed`, `Faraday::SSLError`) into `Operto::NetworkError` (preserving `#cause`) inside `Operto::Operation`.
+- Add injectable `config.rate_limiter` (defaulting to `Operto::MemoryRateLimiter` at 50 requests / 2 minutes, raising `Operto::ThrottledError`) and configurable `config.timeout` (default 20s).
+
 ## 0.5.0 - 2026-12-04
 
 - `Tasks::Update` accepts `completed` (`true`/`false` → `Completed` `1`/`0`) and `completed_at` (`CompleteConfirmedDate`).
