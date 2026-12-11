@@ -31,9 +31,14 @@ module Operto
           req.headers['Authorization'] = "VRS #{token.refresh_token}"
         end
 
-        return unless Operto::Client.successful_response?(response)
+        return Success(update_token(response.body, refresh_only: true)) if Operto::Client.successful_response?(response)
 
-        Success(update_token(response.body, refresh_only: true))
+        refresh_failure(response)
+      end
+
+      def refresh_failure(response)
+        error = Operto::Client.formatted_error(response)
+        Failure(error) if error.rate_limited? || error.reason_code.to_i >= 500
       end
 
       def request_new_token

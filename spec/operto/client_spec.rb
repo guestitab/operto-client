@@ -76,6 +76,18 @@ RSpec.describe Operto::Client do
       end
     end
 
+    context 'with an SSL error on a read' do
+      before do
+        stub_const('Operto::Client::RETRY_OPTIONS', described_class::RETRY_OPTIONS.merge(interval: 0))
+        stub_request(:get, url).to_raise(Faraday::SSLError.new('SSL_connect reset')).then.to_return(found)
+      end
+
+      it 'retries the read' do
+        expect(response.status).to eq(200)
+        expect(WebMock).to have_requested(:get, url).twice
+      end
+    end
+
     context 'with a gateway error on a POST' do
       subject(:response) { described_class.connection.post('tasks', { TaskName: 'Deep clean' }) }
 

@@ -11,7 +11,7 @@ module Operto
       interval_randomness: 0.5,
       backoff_factor: 2,
       retry_statuses: [502, 503, 504],
-      exceptions: [*Faraday::Retry::Middleware::DEFAULT_EXCEPTIONS, Faraday::ConnectionFailed],
+      exceptions: [*Faraday::Retry::Middleware::DEFAULT_EXCEPTIONS, Faraday::ConnectionFailed, Faraday::SSLError],
       methods: Faraday::Retry::Middleware::IDEMPOTENT_METHODS
     }.freeze
 
@@ -25,7 +25,6 @@ module Operto
         builder.request :json
         builder.request :retry, RETRY_OPTIONS
         builder.request :operto_rate_limiter, key: :operto_http_limit, threshold: RATE_LIMIT_THRESHOLD, interval: RATE_LIMIT_INTERVAL
-        builder.request :url_encoded
         builder.response :json, parser_options: { symbolize_names: true, mode: :rails, decoder: [Oj, :load] }
         builder.options[:timeout] = timeout
       end
