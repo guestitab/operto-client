@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 - 2026-12-11
+
+- Retry idempotent requests on `Faraday::SSLError` and remove unused `url_encoded` request middleware from `Operto::Client`.
+- Stop falling back to `POST oauth/login` in `Operto::AccessTokens::Upsert` when token refresh fails with `429` or a `5xx` response (HTTP status or envelope `ReasonCode`).
+
 ## 0.6.0 - 2026-12-11
 
 - Add `Operto::ApiError` (carrying `status`, `reason_code`, `reason_text`, `REASONS`, and predicates `#rate_limited?`, `#duplicate_task?`, `#invalid_task_rule?`, `#invalid_task_id?`, `#issue_gone?`, `#permanent_rejection?`) and `Operto::RateLimitError` (with `retry_after` parsed from `Retry-After`) while keeping `"#{reason_code}: #{reason_text}"` as `#message`.
