@@ -11,8 +11,6 @@ module Operto
         response = Operto::Client.connection.put("tasks/#{task_id}", request_attributes(attributes))
 
         handle_task_response(response)
-      rescue StandardError => e
-        Failure(e)
       end
 
       private

@@ -17,13 +17,67 @@ module Operto
   class NotFoundError < Error
   end
 
+  # Raised when an HTTP call fails at the transport layer.
+  class NetworkError < Error
+  end
+
+  # Raised by the rate limiter middleware when the injected limiter refuses the request.
+  class ThrottledError < Error
+    attr_reader key: ::Symbol
+    attr_reader threshold: ::Integer
+    attr_reader interval: untyped
+    attr_reader retry_after: untyped
+
+    def initialize: (key: ::Symbol, threshold: ::Integer, interval: untyped, retry_after: untyped) -> void
+  end
+
+  class ApiError < Error
+    RATE_LIMIT_CODE: ::String
+    RATE_LIMIT_REASON: ::String
+    REASONS: ::Hash[::Symbol, ::String]
+    ISSUE_GONE_REASONS: ::Array[::String]
+    PERMANENT_REJECTION_REASONS: ::Array[::String]
+
+    attr_reader status: ::Integer?
+    attr_reader reason_code: ::String
+    attr_reader reason_text: ::String
+    attr_reader response: untyped
+
+    def initialize: (?untyped response, reason_code: ::String | ::Integer, reason_text: ::String) -> void
+
+    def rate_limited?: () -> bool
+    def duplicate_task?: () -> bool
+    def invalid_task_rule?: () -> bool
+    def invalid_task_id?: () -> bool
+    def issue_gone?: () -> bool
+    def permanent_rejection?: () -> bool
+  end
+
+  class RateLimitError < ApiError
+    attr_reader retry_after: ::Integer?
+
+    def initialize: (?untyped response, ?reason_code: ::String | ::Integer, ?reason_text: ::String, ?retry_after: ::Integer?) -> void
+  end
+
   class Config
     attr_accessor client_id: ::String?
     attr_accessor secret: ::String?
     attr_accessor base_url: ::String
+    attr_accessor timeout: ::Integer
 
     # Duck-typed: the host may inject its own store (see MemoryTokenStore).
     attr_accessor token_store: untyped
+
+    # Duck-typed: the host may inject its own limiter (see MemoryRateLimiter).
+    attr_accessor rate_limiter: untyped
+  end
+
+  class MemoryRateLimiter
+    def throttle!: (key: ::Symbol, threshold: ::Integer, interval: untyped) -> void
+  end
+
+  class RateLimiterMiddleware
+    def on_request: (untyped env) -> void
   end
 
   class MemoryTokenStore

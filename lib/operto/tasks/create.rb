@@ -12,8 +12,6 @@ module Operto
         response = Operto::Client.connection.post('tasks', request_attributes(attributes.reverse_merge(description: nil)))
 
         handle_task_response(response)
-      rescue StandardError => e
-        Failure(e)
       end
 
       private

@@ -8,8 +8,6 @@ module Operto
         query_params = build_query_params(start_date, skip, take)
         response = Operto::Client.connection.get('issues', query_params)
         Operto::Client.handle_response(response) { |body| format_results(body) }
-      rescue StandardError => e
-        Failure(e)
       end
 
       private

@@ -20,6 +20,8 @@ RSpec.configure do |config|
     Operto.configure do |operto|
       operto.client_id = 'test-client-id'
       operto.secret = 'test-secret'
+      operto.rate_limiter = Operto::MemoryRateLimiter.new
+      operto.timeout = 20
       operto.token_store = Operto::MemoryTokenStore.new.tap do |store|
         store.save(access_token: 'test-access-token', expires_at: Time.now + 3600)
       end

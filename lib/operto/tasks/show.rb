@@ -17,8 +17,6 @@ module Operto
 
           normalize_task(task)
         end
-      rescue StandardError => e
-        Failure(e)
       end
     end
   end

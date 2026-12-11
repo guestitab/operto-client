@@ -9,8 +9,6 @@ module Operto
 
         response = Operto::Client.connection.delete("stafftasks/#{staff_task_id}")
         Operto::Client.handle_response(response)
-      rescue StandardError => e
-        Failure(e)
       end
 
       private

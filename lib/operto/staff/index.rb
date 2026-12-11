@@ -10,8 +10,6 @@ module Operto
         query_params = build_query_params(skip, take)
         response = Operto::Client.connection.get('staff', query_params)
         Operto::Client.handle_response(response) { |body| format_results(body) }
-      rescue StandardError => e
-        Failure(e)
       end
 
       private

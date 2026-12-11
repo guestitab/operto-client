@@ -27,9 +27,19 @@ Rails.application.config.to_prepare do
     config.client_id    = Rails.application.credentials.dig(:operto, :client_id)
     config.secret       = Rails.application.credentials.dig(:operto, :secret)
     config.token_store  = MyTokenStore.new
+    config.rate_limiter = MyRateLimiter.new
+    config.timeout      = 20
   end
 end
 ```
+
+### Rate limiting
+
+Requests pass through `Operto::RateLimiterMiddleware` using a fixed window of 50 requests per 2 minutes. The default `Operto::MemoryRateLimiter` counts per process and raises `Operto::ThrottledError` when full; set `config.rate_limiter = MyRateLimiter.new` (implementing `#throttle!(key:, threshold:, interval:)`) for a distributed limiter, or `nil` to disable it.
+
+### Errors
+
+Rejected API responses fail with `Operto::ApiError` (`#status`, `#reason_code`, `#reason_text`, `#permanent_rejection?`, `#duplicate_task?`, `#invalid_task_rule?`, `#invalid_task_id?`, `#issue_gone?`), or `Operto::RateLimitError` (`#retry_after`) on `429` / `api.response.error.limit_exhaust`. Transport failures (`Faraday::TimeoutError`, `Faraday::ConnectionFailed`, `Faraday::SSLError`) fail with `Operto::NetworkError`.
 
 ### Token store
 

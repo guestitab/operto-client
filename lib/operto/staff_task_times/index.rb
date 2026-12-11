@@ -23,8 +23,6 @@ module Operto
         response = Operto::Client.connection.get('stafftasktimes', query_params)
 
         Operto::Client.handle_response(response) { |body| format_results(body) }
-      rescue StandardError => e
-        Failure(e)
       end
 
       private

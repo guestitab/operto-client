@@ -15,15 +15,19 @@ module Operto
       methods: Faraday::Retry::Middleware::IDEMPOTENT_METHODS
     }.freeze
 
-    def connection(url: Operto.config.base_url, skip_auth: false)
+    RATE_LIMIT_THRESHOLD = 50
+    RATE_LIMIT_INTERVAL = 2.minutes
+
+    def connection(url: Operto.config.base_url, skip_auth: false, timeout: Operto.config.timeout)
       Faraday.new(url:) do |builder|
         builder.use Operto::Authorization unless skip_auth
 
         builder.request :json
         builder.request :retry, RETRY_OPTIONS
+        builder.request :operto_rate_limiter, key: :operto_http_limit, threshold: RATE_LIMIT_THRESHOLD, interval: RATE_LIMIT_INTERVAL
         builder.request :url_encoded
         builder.response :json, parser_options: { symbolize_names: true, mode: :rails, decoder: [Oj, :load] }
-        builder.options[:timeout] = 20
+        builder.options[:timeout] = timeout
       end
     end
 
@@ -42,10 +46,19 @@ module Operto
 
     def formatted_error(response)
       body = response_body(response)
-      reason_code = body[:ReasonCode] || response.status
-      reason_text = body[:ReasonText] || body[:Message] || response.body.to_s
+      reason_code = (body[:ReasonCode] || response.status).to_s
+      reason_text = (body[:ReasonText] || body[:Message] || response.body.to_s).to_s
 
-      Operto::Error.new("#{reason_code}: #{reason_text}")
+      if reason_code == ApiError::RATE_LIMIT_CODE || reason_text == ApiError::RATE_LIMIT_REASON
+        RateLimitError.new(response, reason_code:, reason_text:, retry_after: parse_retry_after(response))
+      else
+        ApiError.new(response, reason_code:, reason_text:)
+      end
+    end
+
+    def parse_retry_after(response)
+      seconds = Integer(response.headers['retry-after'].to_s, exception: false)
+      seconds if seconds&.positive?
     end
 
     def response_body(response)

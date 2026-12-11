@@ -15,8 +15,6 @@ module Operto
         return Success(token) if token
 
         attempt_refresh || request_new_token
-      rescue StandardError => e
-        Failure(e)
       end
 
       private

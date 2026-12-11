@@ -9,8 +9,6 @@ module Operto
 
         response = Operto::Client.connection.post('stafftasks', request_attributes(task_id, staff_id, property_id))
         Operto::Client.handle_response(response) { |body| { staff_task_id: body[:StaffTaskID] } }
-      rescue StandardError => e
-        Failure(e)
       end
 
       private

@@ -9,8 +9,6 @@ module Operto
 
         response = Operto::Client.connection.post('issues', close_body(issue_id))
         Operto::Client.handle_response(response) { |body| { issue_id: body.dig(:Data, :IssueID) } }
-      rescue StandardError => e
-        Failure(e)
       end
 
       private
