@@ -17,9 +17,9 @@ Gem::Specification.new do |spec|
   spec.files         = %w[CHANGELOG.md LICENSE README.md] + Dir['lib/**/*.rb'] + Dir['sig/**/*.rbs']
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'activesupport', '~> 8.1'
-  spec.add_dependency 'dry-monads', '~> 1.10'
-  spec.add_dependency 'faraday', '~> 2.14'
-  spec.add_dependency 'faraday-retry', '~> 2.4'
-  spec.add_dependency 'oj', '~> 3.17'
+  spec.add_dependency 'activesupport'
+  spec.add_dependency 'dry-monads'
+  spec.add_dependency 'faraday'
+  spec.add_dependency 'faraday-retry'
+  spec.add_dependency 'oj'
 end
