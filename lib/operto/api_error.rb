@@ -12,6 +12,7 @@ module Operto
       invalid_task_rule: 'api.response.error.invalid_task_rule',
       invalid_issue: 'api.response.error.invalid_issue',
       invalid_issue_id: 'api.response.error.invalid_issue_id',
+      invalid_property_id: 'api.response.error.invalid_property_id',
       invalid_property_booking: 'api.response.error.invalid_property_booking',
       limit_exhaust: RATE_LIMIT_REASON
     }.freeze
@@ -23,6 +24,7 @@ module Operto
       :invalid_task_rule,
       :invalid_issue,
       :invalid_issue_id,
+      :invalid_property_id,
       :invalid_property_booking
     ).freeze
 
@@ -51,6 +53,10 @@ module Operto
 
     def invalid_task_id?
       reason_text == REASONS.fetch(:invalid_task_id)
+    end
+
+    def invalid_property_id?
+      reason_text == REASONS.fetch(:invalid_property_id)
     end
 
     def issue_gone?

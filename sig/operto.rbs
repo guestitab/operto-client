@@ -49,6 +49,7 @@ module Operto
     def duplicate_task?: () -> bool
     def invalid_task_rule?: () -> bool
     def invalid_task_id?: () -> bool
+    def invalid_property_id?: () -> bool
     def issue_gone?: () -> bool
     def permanent_rejection?: () -> bool
   end
