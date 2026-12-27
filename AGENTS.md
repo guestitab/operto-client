@@ -1,13 +1,15 @@
 # Repository Guidelines
 
 `operto` is a host-agnostic Ruby client for the Operto Teams API, extracted from the Guestit core app. It has no
-Rails dependency; the host injects credentials and a token store via `Operto.configure`.
+Rails dependency; the host supplies credentials via `Operto.configure`. Token storage and rate limiting default
+to in-memory implementations. See the [configuration guide](README.md#configuration) for host overrides.
 
 ## Structure
 
 - `lib/operto/client.rb` is the single HTTP gateway (Faraday connection, retry, response envelope).
   `lib/operto/authorization.rb` is the auth middleware: it signs each request, renews a rejected token and replays
-  once. `lib/operto/operation.rb` is the monadic base (`#call` returns a Result, `#call!` unwraps/raises).
+  once, even for POST. `lib/operto/operation.rb` is the monadic base (`#call` returns a Result; `#call!` raises
+  on failure but still returns a `Success`, so use `.value!` to extract its value).
 - One operation per file in `lib/operto/<resource>/<action>.rb`, namespaced `Operto::<Resource>::<Action>`. The
   public API is declared in `sig/operto.rbs`.
 
@@ -29,7 +31,12 @@ Rails dependency; the host injects credentials and a token store via `Operto.con
 ## Testing
 
 - Stack: RSpec + VCR + WebMock. Specs run offline against recorded cassettes in `spec/fixtures/cassettes`.
-- Configure `Operto` in the `spec_helper` `before` hook with `Operto::MemoryTokenStore` holding a test token.
+- [spec_helper](spec/spec_helper.rb) sets UTC and seeds a valid fake token before each example. Clear the
+  store to test login or seed an expired token with a valid refresh token to test refresh.
+- Use WebMock for transport failures and [client specs](spec/operto/client_spec.rb) for retry changes. Distinguish
+  authorization replay from transport retries: an expired-token POST replays once, a 503 POST does not.
+- Recording uses the live account and requires approval. Scrub secrets and personal data manually; VCR has no
+  credential filters here.
 - Mirror the source tree: `spec/operto/<resource>/<action>_spec.rb`.
 
 ## Commits and pull requests
