@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 - 2026-12-27
+
+- Add `Operto::ApiError#invalid_property_id?` and classify invalid property IDs as permanent rejections.
+
 ## 0.6.1 - 2026-12-11
 
 - Retry idempotent requests on `Faraday::SSLError` and remove unused `url_encoded` request middleware from `Operto::Client`.

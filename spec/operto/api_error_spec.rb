@@ -13,6 +13,7 @@ RSpec.describe Operto::ApiError do
       reason_code: '400',
       reason_text: 'api.response.error.duplicate_task',
       duplicate_task?: true,
+      invalid_property_id?: false,
       invalid_task_rule?: false,
       invalid_task_id?: false,
       issue_gone?: false,
@@ -22,9 +23,22 @@ RSpec.describe Operto::ApiError do
     expect(error).to be_a(Operto::Error)
   end
 
+  it 'classifies an invalid property ID as a permanent rejection' do
+    error = described_class.new(reason_code: 422, reason_text: 'api.response.error.invalid_property_id')
+
+    expect(error).to have_attributes(invalid_property_id?: true, permanent_rejection?: true)
+  end
+
+  it 'keeps server errors retryable without blaming the property' do
+    error = described_class.new(reason_code: 500, reason_text: 'Internal Server Error')
+
+    expect(error).to have_attributes(invalid_property_id?: false, permanent_rejection?: false)
+  end
+
   it 'recognizes invalid_task_rule, invalid_task_id, and issue_gone reasons' do
     expect(described_class.new(reason_code: 422, reason_text: 'api.response.error.invalid_task_rule')).to have_attributes(
       invalid_task_rule?: true,
+      invalid_property_id?: false,
       permanent_rejection?: true
     )
     expect(described_class.new(reason_code: 404, reason_text: 'api.response.error.invalid_task_id')).to have_attributes(
