@@ -10,8 +10,8 @@ module Operto
   # Raised when an HTTP call fails at the transport layer (timeout, connection refused, SSL).
   class NetworkError < Error; end
 
-  # Raised by the rate limiter middleware when the injected limiter refuses the
-  # request before anything leaves the process.
+  # The limiter blocked this attempt before sending it. Login or an earlier
+  # attempt of the same request may already have reached Operto.
   class ThrottledError < Error
     attr_reader :key, :threshold, :interval, :retry_after
 

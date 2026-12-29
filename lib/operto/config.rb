@@ -1,7 +1,6 @@
 module Operto
-  # Injected by the host app (see the Operto.configure initializer): the API
-  # credentials, a cache, and a token store. Keeping these out of the gem is
-  # what makes it host-agnostic.
+  # The host supplies credentials via Operto.configure. The token store and
+  # rate limiter are process-local unless the host provides shared ones.
   class Config
     attr_accessor :client_id, :secret, :token_store, :rate_limiter, :base_url, :timeout
 

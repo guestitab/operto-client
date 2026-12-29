@@ -1,6 +1,6 @@
 module Operto
-  # Shared monadic contract for the client operations: #call returns a Result,
-  # #call! unwraps it and raises the underlying failure.
+  # #call returns a Result, wrapping transport failures in NetworkError with
+  # the original cause. #call! raises the failure or returns the Success unchanged.
   module Operation
     TRANSPORT_ERRORS = [Faraday::TimeoutError, Faraday::ConnectionFailed, Faraday::SSLError].freeze
 

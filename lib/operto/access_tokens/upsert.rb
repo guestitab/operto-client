@@ -1,8 +1,8 @@
 module Operto
   module AccessTokens
-    # Ensures a live access token: reuse the stored one, else refresh, else log
-    # in fresh. All persistence/caching/expiry policy lives in the injected
-    # token store (Operto.config.token_store).
+    # Reuse an active token or refresh it if the store allows. Log in when
+    # there is no refresh token to use or Operto rejects it. Rate limits and
+    # server errors on refresh are failures, not reasons to try a fresh login.
     class Upsert
       include Operto::Operation
 
