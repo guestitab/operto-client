@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3 - 2027-01-02
+
+- `Operto::StaffTasks::Create` reads assignment IDs from both nested and flat responses, including existing assignments. It rejects missing or invalid IDs and assignments for a different task, staff member or property.
+- `Operto::Issues::Index` returns the original `issue_type_code` alongside the normalized issue type, including for unclassified issues.
+
 ## 0.6.2 - 2026-12-27
 
 - Add `Operto::ApiError#invalid_property_id?` and classify invalid property IDs as permanent rejections.
