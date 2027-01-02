@@ -7,11 +7,22 @@ module Operto
       def call(task_id:, staff_id:, property_id:)
         validate_arguments!(task_id, staff_id, property_id)
 
-        response = Operto::Client.connection.post('stafftasks', request_attributes(task_id, staff_id, property_id))
-        Operto::Client.handle_response(response) { |body| { staff_task_id: body[:StaffTaskID] } }
+        attributes = request_attributes(task_id, staff_id, property_id)
+        response = Operto::Client.connection.post('stafftasks', attributes)
+        Operto::Client.handle_response(response) { |body| assignment(body.fetch(:Data, body), attributes) }
       end
 
       private
+
+      def assignment(data, attributes)
+        raise Operto::Error, 'Operto did not return a staff task ID' unless data.is_a?(Hash) && data[:StaffTaskID].to_s.match?(/\A[1-9]\d*\z/)
+
+        attributes.each do |key, value|
+          raise Operto::Error, "Operto returned an assignment for a different #{key}" if data.key?(key) && data[key].to_s != value
+        end
+
+        { staff_task_id: data[:StaffTaskID] }
+      end
 
       def validate_arguments!(task_id, staff_id, property_id)
         argument! task_id: :required if task_id.blank?
