@@ -34,11 +34,13 @@ module Operto
       end
 
       def format_issue(issue)
-        issue_type = deduce_issue_type(issue[:IssueType])
+        issue_type_code = issue[:IssueType]
+        issue_type = deduce_issue_type(issue_type_code)
 
         {
           issue_id: issue[:IssueID],
           status_id: issue[:StatusID],
+          issue_type_code:,
           issue_type:,
           issue_type_name: issue_type.humanize,
           urgent: issue[:Urgent],
